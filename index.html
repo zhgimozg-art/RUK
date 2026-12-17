@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр БДД: Анкероустановщик MQT (Обновленная инструкция)</title>
+    
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение Vue.js 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Иконки Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        .tab-active {
+            background-color: #f59e0b;
+            color: #0f172a;
+            font-weight: bold;
+        }
+        .tab-inactive {
+            background-color: #334155;
+            color: #cbd5e1;
+        }
+        .tab-inactive:hover {
+            background-color: #475569;
+        }
+        .indicator-light {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border: 4px solid #475569;
+            transition: all 0.3s ease;
+            background-color: #1e293b;
+            color: #94a3b8;
+        }
+        .indicator-light.on {
+            background-color: #22c55e;
+            border-color: #16a34a;
+            color: white;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.6);
+        }
+        .indicator-light.off {
+            background-color: #ef4444;
+            border-color: #dc2626;
+            color: white;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+        }
+        .fade-enter-active, .fade-leave-active {
+            transition: opacity 0.3s ease;
+        }
+        .fade-enter-from, .fade-leave-to {
+            opacity: 0;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body>
+
+<div id="app" class="min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="bg-slate-800 border-b-4 border-amber-500 p-6 shadow-lg">
+        <div class="max-w-5xl mx-auto flex items-center gap-4">
+            <i class="fa-solid fa-helmet-safety text-4xl text-amber-500"></i>
+            <div>
+                <h1 class="text-2xl font-bold text-white">Интерактивный тренажёр по технике безопасности</h1>
+                <p class="text-slate-400 text-sm">Предотвращение травматизма при заклинивании буровой штанги анкероустановщика MQT (Обновленная редакция)</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="bg-slate-900 sticky top-0 z-50 shadow-md">
+        <div class="max-w-5xl mx-auto flex flex-wrap">
+            <button 
+                v-for="tab in tabs" 
+                :key="tab.id"
+                @click="currentTab = tab.id"
+                :class="currentTab === tab.id ? 'tab-active' : 'tab-inactive'"
+                class="flex-1 py-4 px-6 text-center transition-all duration-200 flex items-center justify-center gap-2 border-r border-slate-700 last:border-r-0">
+                <i :class="tab.icon"></i>
+                {{ tab.name }}
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow p-6">
+        <div class="max-w-5xl mx-auto">
+            
+            <transition name="fade" mode="out-in">
+                
+                <!-- TAB 1: THEORY -->
+                <div v-if="currentTab === 'theory'" key="theory" class="space-y-6">
+                    <div class="bg-slate-800 p-6 rounded-lg shadow-lg border-l-4 border-blue-500">
+                        <h2 class="text-xl font-bold text-blue-400 mb-4"><i class="fa-solid fa-book mr-2"></i>1. Организация рабочего места</h2>
+                        <ul class="list-disc pl-5 space-y-2 text-slate-300">
+                            <li>Работы выполняются <strong class="text-white">строго силами двух рабочих</strong>: бурильщик и помощник.</li>
+                            <li>Справа от бурильщика должно быть <strong class="text-white">свободное безопасное пространство</strong> для отхода.</li>
+                            <li>Помощник занимает позицию справа от бурильщика перед началом операции.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-800 p-6 rounded-lg shadow-lg border-l-4 border-amber-500">
+                        <h2 class="text-xl font-bold text-amber-400 mb-4"><i class="fa-solid fa-play mr-2"></i>2. Начало бурения</h2>
+                        <ol class="list-decimal pl-5 space-y-2 text-slate-300">
+                            <li>Помощник устанавливает штангу в шпиндель и помогает направить её.</li>
+                            <li>После направления помощник обязан <strong class="text-white">немедленно отойти на расстояние не менее 1,5 метра</strong>.</li>
+                            <li>Бурильщик обязан <strong class="text-white">визуально убедиться</strong>, что помощник отошел, прежде чем нажать на рычаг вращения (Клапан А).</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-slate-800 p-6 rounded-lg shadow-lg border-l-4 border-red-600">
+                        <h2 class="text-xl font-bold text-red-500 mb-4"><i class="fa-solid fa-triangle-exclamation mr-2"></i>3. Бурение: Ситуация заклинивания (КРИТИЧЕСКИЙ БЛОК)</h2>
+                        <p class="text-slate-300 mb-3">Признаки: резкое возрастание нагрузки, изменение звука работы двигателя, вибрация управляющего плеча или остановка вращения.</p>
+                        <div class="bg-red-900/30 border border-red-600 p-4 rounded mb-4">
+                            <p class="text-red-400 font-bold"><i class="fa-solid fa-ban mr-2"></i>КАТЕГОРИЧЕСКИ ЗАПРЕЩАЕТСЯ пытаться «продавить», «раскачать» или раскрутить заклинивший бур увеличением оборотов! Это главная причина возникновения смертельно опасного обратного крутящего момента и отброса ручки управления.</p>
+                        </div>
+                        <div class="bg-slate-700 p-4 rounded space-y-3">
+                            <p class="font-bold text-white">Правильный порядок действий:</p>
+                            <p><span class="text-amber-400 font-bold">Шаг 1:</span> Мгновенная остановка вращения. Убрать пальцы с рычага управления двигателем (Клапан А).</p>
+                            <p><span class="text-amber-400 font-bold">Шаг 2:</span> Сброс усилия подачи. Опустить анкероустановщик: перекрыть воздушный клапан стойки (Клапан В), чтобы полностью снять силу прижима бура к породе.</p>
+                            <p><span class="text-amber-400 font-bold">Шаг 3:</span> Подготовка к извлечению. Убедиться, что вращение главного вала полностью остановлено.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800 p-6 rounded-lg shadow-lg border-l-4 border-orange-500">
+                        <h2 class="text-xl font-bold text-orange-400 mb-4"><i class="fa-solid fa-rotate-right mr-2"></i>4. Действия после заклинивания (Перебуривание)</h2>
+                        <div class="bg-orange-900/30 border border-orange-500 p-4 rounded mb-4">
+                            <p class="text-orange-300 font-bold"><i class="fa-solid fa-circle-exclamation mr-2"></i>Дальнейшее бурение или расшатывание заклинившей штанги в данном шпуре ЗАПРЕЩАЕТСЯ.</p>
+                        </div>
+                        <div class="bg-slate-700 p-4 rounded space-y-2">
+                            <p class="font-bold text-white">Необходимо выполнить следующие действия:</p>
+                            <p><span class="text-orange-400 font-bold">4.1.</span> Опустить стойку анкероустановщика.</p>
+                            <p><span class="text-orange-400 font-bold">4.2.</span> Извлечь буровую штангу из патрона (бурильного узла) анкероустановщика.</p>
+                            <p><span class="text-orange-400 font-bold">4.3.</span> Извлечь буровую штангу из шпура.</p>
+                            <p><span class="text-orange-400 font-bold">4.4.</span> Забурить новый шпур рядом с заклиненным.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: SIMULATOR JAMMING -->
+                <div v-if="currentTab === 'sim-jam'" key="sim-jam" class="space-y-6">
+                    <div class="bg-slate-800 p-6 rounded-lg shadow-lg">
+                        <h2 class="text-xl font-bold text-white mb-2"><i class="fa-solid fa-gamepad mr-2 text-amber-500"></i>Симулятор: Действия при заклинивании</h2>
+                        <p class="text-slate-400 mb-6">Сценарий: Звук двигателя изменился, рукоятка вибрирует. Штанга заклинила! Выберите правильную последовательность действий согласно обновленной инструкции.</p>
+                        
+                        <div class="flex justify-center gap-8 mb-8">
+                            <div class="text-center">
+                                <div :class="['indicator-light', jamSim.valves.A ? 'on' : 'off']">
+                                    <i class="fa-solid fa-rotate text-2xl mb-1"></i>
+                                    <span>Клапан А</span>
+                                    <span class="text-xs opacity-75">(Вращение)</span>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <div :class="['indicator-light', jamSim.valves.B ? 'on' : 'off']">
+                                    <i class="fa-solid fa-arrow-down text-2xl mb-1"></i>
+                                    <span>Клапан В</span>
+                                    <span class="text-xs opacity-75">(Подача)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div :class="messageClass(jamSim.messageType)" class="p-4 rounded-lg text-center font-bold mb-6 min-h-[80px] flex items-center justify-center border">
+                            <i :class="messageIcon(jamSim.messageType)" class="mr-2 text-xl"></i>
+                            {{ jamSim.message }}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Правильные шаги -->
+                            <button @click="jamAction('stop_a')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-hand"></i> 1. Отпустить рычаг А (Стоп вращение)
+                            </button>
+                            <button @click="jamAction('stop_b')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrow-down"></i> 2. Перекрыть клапан В (Сброс подачи)
+                            </button>
+                            <button @click="jamAction('verify_stop')" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-eye"></i> 3. Убедиться в полной остановке вращения
+                            </button>
+                            <button @click="jamAction('lower_stand')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrow-down-long"></i> 4.1. Опустить стойку
+                            </button>
+                            <button @click="jamAction('extract_rod')" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-screwdriver-wrench"></i> 4.2-4.3. Извлечь штангу из патрона и шпура
+                            </button>
+                            <button @click="jamAction('drill_new')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-bullseye"></i> 4.4. Забурить новый шпур рядом
+                            </button>
+                            
+                            <!-- Ловушки -->
+                            <button @click="jamAction('force')" class="bg-red-800 hover:bg-red-900 text-red-200 font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2 border border-red-700">
+                                <i class="fa-solid fa-arrow-up"></i> Нажать рычаг А до упора ("Продавить")
+                            </button>
+                            <button @click="jamAction('wiggle')" class="bg-red-800 hover:bg-red-900 text-red-200 font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2 border border-red-700">
+                                <i class="fa-solid fa-left-right"></i> Покачать плечом в этом шпуре
+                            </button>
+                            <button @click="jamAction('water_c')" class="bg-red-800 hover:bg-red-900 text-red-200 font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2 border border-red-700">
+                                <i class="fa-solid fa-droplet"></i> Продолжить бурение/промывку в этом шпуре
+                            </button>
+                            
+                            <button @click="resetJamSim" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold py-4 px-6 rounded shadow transition transform active:scale-95 flex items-center justify-center gap-2 md:col-span-2 lg:col-span-3">
+                                <i class="fa-solid fa-rotate-right"></i> Начать заново
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: SIMULATOR LOWERING (Остался без изменений, так как инструкция по штатному опусканию не менялась) -->
+                <div v-if="currentTab === 'sim-lower'" key="sim-lower" class="space-y-6">
+                    <div class="bg-slate-800 p-6 rounded-lg shadow-lg">
+                        <h2 class="text-xl font-bold text-white mb-2"><i class="fa-solid fa-gamepad mr-2 text-amber-500"></i>Симулятор: Штатное опускание</h2>
+                        <p class="text-slate-400 mb-6">Сценарий: Шпур пробурен. Нужно опустить анкероустановщик, чтобы извлечь штангу и не оставить её зажатой в кровле.</p>
+                        
+                        <div class="flex justify-center gap-8 mb-8">
+                            <div class="text-center">
+                                <div :class="['indicator-light', lowerSim.valves.A ? 'on' : 'off']">
+                                    <i class="fa-solid fa-rotate text-2xl mb-1"></i>
+                                    <span>Клапан А</span>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <div :class="['indicator-light', lowerSim.valves.B ? 'on' : 'off']">
+                                    <i class="fa-solid fa-arrow-down text-2xl mb-1"></i>
+                                    <span>Клапан В</span>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <div :class="['indicator-light', lowerSim.valves.C ? 'on' : 'off']">
+                                    <i class="fa-solid fa-droplet text-2xl mb-1"></i>
+                                    <span>Клапан С</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div :class="messageClass(lowerSim.messageType)" class="p-4 rounded-lg text-center font-bold mb-6 min-h-[80px] flex items-center justify-center border">
+                            <i :class="messageIcon(lowerSim.messageType)" class="mr-2 text-xl"></i>
+                            {{ lowerSim.message }}
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-4 max-w-2xl mx-auto">
+                            <button @click="lowerAction('stop_all')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 rounded shadow transition transform active:scale-95 text-left">
+                                <i class="fa-solid fa-power-off mr-2"></i> Выключить всё (А, В, С) и опускать под весом
+                            </button>
+                            <button @click="lowerAction('stop_b_slow_a')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded shadow transition transform active:scale-95 text-left">
+                                <i class="fa-solid fa-check-circle mr-2"></i> Закрыть В, Закрыть С, медленно вращать (А) при опускании
+                            </button>
+                            <button @click="lowerAction('stop_a_keep_b')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 rounded shadow transition transform active:scale-95 text-left">
+                                <i class="fa-solid fa-ban mr-2"></i> Выключить вращение (А), держать подачу (В)
+                            </button>
+                            <button @click="resetLowerSim" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold py-4 px-6 rounded shadow transition transform active:scale-95 text-center mt-4">
+                                <i class="fa-solid fa-rotate-right mr-2"></i> Начать заново
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: QUIZ -->
+                <div v-if="currentTab === 'quiz'" key="quiz" class="space-y-6">
+                    <div class="bg-slate-800 p-6 rounded-lg shadow-lg">
+                        <h2 class="text-xl font-bold text-white mb-6"><i class="fa-solid fa-clipboard-check mr-2 text-amber-500"></i>Проверка знаний</h2>
+                        
+                        <div v-for="(q, index) in quizQuestions" :key="index" class="mb-6 p-4 bg-slate-700/50 rounded-lg">
+                            <p class="font-bold text-lg mb-3 text-white">{{ index + 1 }}. {{ q.text }}</p>
+                            <div class="space-y-2">
+                                <label v-for="(option, optIndex) in q.options" :key="optIndex" 
+                                       class="flex items-center p-3 rounded bg-slate-800 hover:bg-slate-600 cursor-pointer transition border border-slate-600">
+                                    <input type="radio" :name="'q'+index" :value="optIndex" v-model="quizAnswers[index]" class="mr-3 w-4 h-4 text-amber-500">
+                                    <span class="text-slate-200">{{ option.text }}</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button @click="checkQuiz" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-4 px-6 rounded shadow transition transform active:scale-95 text-lg">
+                            <i class="fa-solid fa-paper-plane mr-2"></i> Проверить ответы
+                        </button>
+
+                        <div v-if="quizSubmitted" :class="messageClass(quizResultType)" class="mt-6 p-6 rounded-lg text-center font-bold text-xl border">
+                            <i :class="messageIcon(quizResultType)" class="mr-2 text-2xl"></i>
+                            {{ quizResultText }}
+                        </div>
+                    </div>
+                </div>
+
+            </transition>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-500 text-center p-4 text-sm border-t border-slate-800">
+        Тренажёр разработан на основе обновленной инструкции по эксплуатации и безопасности анкероустановщика MQT.
+    </footer>
+</div>
+
+<script>
+    const { createApp } = Vue;
+
+    createApp({
+        data() {
+            return {
+                currentTab: 'theory',
+                tabs: [
+                    { id: 'theory', name: 'Теория и Правила', icon: 'fa-solid fa-book' },
+                    { id: 'sim-jam', name: 'Симулятор: Заклинивание', icon: 'fa-solid fa-gamepad' },
+                    { id: 'sim-lower', name: 'Симулятор: Опускание', icon: 'fa-solid fa-gamepad' },
+                    { id: 'quiz', name: 'Проверка знаний', icon: 'fa-solid fa-clipboard-check' }
+                ],
+                jamSim: {
+                    step: 0, 
+                    message: 'Ожидание действий. Штанга заклинила! Звук изменился, рукоятка вибрирует. Ваше первое действие?',
+                    messageType: 'info',
+                    valves: { A: true, B: true } 
+                },
+                lowerSim: {
+                    message: 'Бурение завершено. Штанга в шпуре. Выберите правильный алгоритм опускания стойки.',
+                    messageType: 'info',
+                    valves: { A: true, B: true, C: true }
+                },
+                quizAnswers: {},
+                quizSubmitted: false,
+                quizResultType: 'info',
+                quizResultText: '',
+                quizQuestions: [
+                    {
+                        text: 'На какое минимальное расстояние должен отойти помощник перед началом вращения штанги?',
+                        options: [
+                            { text: '0.5 метра', correct: false },
+                            { text: '1.5 метра', correct: true },
+                            { text: '3.0 метра', correct: false }
+                        ]
+                    },
+                    {
+                        text: 'Что категорически запрещено делать при заклинивании штанги?',
+                        options: [
+                            { text: 'Пытаться «продавить», «раскачать» или увеличить обороты', correct: true },
+                            { text: 'Убрать пальцы с рычага управления', correct: false },
+                            { text: 'Перекрыть воздушный клапан стойки', correct: false }
+                        ]
+                    },
+                    {
+                        text: 'Разрешается ли после снятия нагрузки расшатывать или продолжать бурение в том же заклинившем шпуре?',
+                        options: [
+                            { text: 'Да, но только на минимальных оборотах', correct: false },
+                            { text: 'Да, если предварительно включить промывку водой', correct: false },
+                            { text: 'Нет, дальнейшее бурение или расшатывание в данном шпуре ЗАПРЕЩАЕТСЯ', correct: true }
+                        ]
+                    },
+                    {
+                        text: 'Какое действие является финальным после извлечения заклинившей штанги из шпура?',
+                        options: [
+                            { text: 'Забурить новый шпур рядом с заклиненным', correct: true },
+                            { text: 'Попытаться снова ввести ту же штангу в старый шпур', correct: false },
+                            { text: 'Оставить штангу в шпуре и уйти', correct: false }
+                        ]
+                    }
+                ]
+            }
+        },
+        methods: {
+            messageClass(type) {
+                if (type === 'success') return 'bg-green-900/40 text-green-400 border-green-600';
+                if (type === 'error') return 'bg-red-900/40 text-red-400 border-red-600';
+                return 'bg-blue-900/40 text-blue-400 border-blue-600';
+            },
+            messageIcon(type) {
+                if (type === 'success') return 'fa-solid fa-circle-check';
+                if (type === 'error') return 'fa-solid fa-circle-xmark';
+                return 'fa-solid fa-circle-info';
+            },
+            
+            jamAction(action) {
+                const sim = this.jamSim;
+                const traps = ['force', 'wiggle', 'water_c'];
+
+                // Проверка на запрещенные действия
+                if (traps.includes(action)) {
+                    sim.messageType = 'error';
+                    sim.message = '🚫 КАТЕГОРИЧЕСКИ ЗАПРЕЩАЕТСЯ! Дальнейшее бурение, расшатывание или промывка заклинившей штанги в данном шпуре запрещены. Это может привести к обратному удару и тяжелой травме!';
+                    return;
+                }
+
+                // Логика правильных шагов
+                if (sim.step === 0) {
+                    if (action === 'stop_a') {
+                        sim.step = 1;
+                        sim.messageType = 'success';
+                        sim.message = '✅ Шаг 1 выполнен: Вращение мгновенно остановлено, рука убрана с рычага.';
+                        sim.valves.A = false;
+                    } else {
+                        sim.messageType = 'error';
+                        sim.message = '❌ Неверно. Первое действие — мгновенная остановка вращения (отпустить Клапан А).';
+                    }
+                } else if (sim.step === 1) {
+                    if (action === 'stop_b') {
+                        sim.step = 2;
+                        sim.messageType = 'success';
+                        sim.message = '✅ Шаг 2 выполнен: Подача воздуха на стойку перекрыта, сила прижима снята.';
+                        sim.valves.B = false;
+                    } else {
+                        sim.messageType = 'error';
+                        sim.message = '❌ Неверно. Необходимо сбросить усилие подачи (перекрыть Клапан В).';
+                    }
+                } else if (sim.step === 2) {
+                    if (action === 'verify_stop') {
+                        sim.step = 3;
+                        sim.messageType = 'success';
+                        sim.message = '✅ Шаг 3 выполнен: Вы убедились, что вращение главного вала полностью остановлено.';
+                    } else {
+                        sim.messageType = 'error';
+                        sim.message = '❌ Неверно. Перед извлечением необходимо убедиться в полной остановке вращения.';
+                    }
+                } else if (sim.step === 3) {
+                    if (action === 'lower_stand') {
+                        sim.step = 4;
+                        sim.messageType = 'success';
+                        sim.message = '✅ Шаг 4.1 выполнен: Стойка анкероустановщика опущена.';
+                    } else {
+                        sim.messageType = 'error';
+                        sim.message = '❌ Неверно. Следующий шаг — опустить стойку анкероустановщика.';
+                    }
+                } else if (sim.step === 4) {
+                    if (action === 'extract_rod') {
+                        sim.step = 5;
+                        sim.messageType = 'success';
+                        sim.message = '✅ Шаги 4.2 и 4.3 выполнены: Буровая штанга извлечена из патрона и шпура.';
+                    } else {
+                        sim.messageType = 'error';
+                        sim.message = '❌ Неверно. Необходимо извлечь буровую штангу из патрона и шпура.';
+                    }
+                } else if (sim.step === 5) {
+                    if (action === 'drill_new') {
+                        sim.step = 6;
+                        sim.messageType = 'success';
+                        sim.message = '🎉 ОТЛИЧНО! Шаг 4.4 выполнен: Новый шпур забурен рядом с заклиненным. Вы действовали строго по обновленной инструкции!';
+                    } else {
+                        sim.messageType = 'error';
+                        sim.message = '❌ Неверно. Необходимо забурить новый шпур рядом с заклиненным.';
+                    }
+                }
+            },
+            resetJamSim() {
+                this.jamSim = {
+                    step: 0,
+                    message: 'Ожидание действий. Штанга заклинила! Звук изменился, рукоятка вибрирует. Ваше первое действие?',
+                    messageType: 'info',
+                    valves: { A: true, B: true }
+                };
+            },
+
+            lowerAction(action) {
+                const sim = this.lowerSim;
+                if (action === 'stop_all') {
+                    sim.messageType = 'error';
+                    sim.message = '💥 ОШИБКА! Если выключить вращение и просто опускать, штанга может застрять в неровностях шпура и остаться в кровле.';
+                    sim.valves = { A: false, B: false, C: false };
+                } else if (action === 'stop_a_keep_b') {
+                    sim.messageType = 'error';
+                    sim.message = '💥 ОШИБКА! Остановка вращения при сохранении подачи приведет к заклиниванию и возможному отбросу рукоятки.';
+                    sim.valves = { A: false, B: true, C: true };
+                } else if (action === 'stop_b_slow_a') {
+                    sim.messageType = 'success';
+                    sim.message = '🎉 ВЕРНО! Сброс подачи (В), закрытие воды (С) и медленное вращение (А) при опускании гарантируют безопасное извлечение.';
+                    sim.valves = { A: true, B: false, C: false };
+                }
+            },
+            resetLowerSim() {
+                this.lowerSim = {
+                    message: 'Бурение завершено. Штанга в шпуре. Выберите правильный алгоритм опускания стойки.',
+                    messageType: 'info',
+                    valves: { A: true, B: true, C: true }
+                };
+            },
+
+            checkQuiz() {
+                let score = 0;
+                let total = this.quizQuestions.length;
+                
+                for (let i = 0; i < total; i++) {
+                    const answerIndex = this.quizAnswers[i];
+                    if (answerIndex !== undefined && this.quizQuestions[i].options[answerIndex].correct) {
+                        score++;
+                    }
+                }
+
+                this.quizSubmitted = true;
+                if (score === total) {
+                    this.quizResultType = 'success';
+                    this.quizResultText = `🎉 Отлично! Вы набрали ${score} из ${total} баллов. Вы готовы к безопасной работе с учетом обновленных правил!`;
+                } else {
+                    this.quizResultType = 'error';
+                    this.quizResultText = `⚠️ Вы набрали ${score} из ${total} баллов. Пожалуйста, повторите раздел "Теория и Правила" и попробуйте снова.`;
+                }
+            }
+        }
+    }).mount('#app');
+</script>
+
+</body>
+</html>
